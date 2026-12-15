@@ -37,7 +37,6 @@
     postman
     libreoffice
     obs-studio
-    vlc
     btop
     htop
     fastfetch
