@@ -103,8 +103,19 @@ in
   time.timeZone = "Europe/Moscow";
   i18n.defaultLocale = "en_US.UTF-8";
   console.keyMap = "us";
-  console.font = "ter-v16n";
-  console.packages = [ pkgs.terminus_font ];
+
+  # Kernel TTY cannot load TTF; kmscon gives a userspace console with
+  # fontconfig, so the physical laptop TTY can use JetBrains Mono Nerd Font.
+  fonts.fontconfig.enable = true;
+  fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+  services.kmscon = {
+    enable = true;
+    config = {
+      font-name = "JetBrainsMono Nerd Font Mono";
+      font-size = 14;
+      term = "xterm-256color";
+    };
+  };
 
   networking.hostName = host;
   networking.networkmanager.enable = true;
