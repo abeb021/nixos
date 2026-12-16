@@ -227,6 +227,21 @@ in
     Rebuild: sudo nixos-rebuild switch --flake ~/nixos#${host}
   '';
 
+  # Install host context for agents, and link it into every agent CLI's
+  # global instruction path so it loads from any working directory.
+  environment.etc."agent/AGENT.md".source = ./AGENT.md;
+  systemd.tmpfiles.rules = [
+    "d /home/${username}/.claude 0755 ${username} users -"
+    "L+ /home/${username}/.claude/CLAUDE.md - - - - /etc/agent/AGENT.md"
+    "d /home/${username}/.codex 0755 ${username} users -"
+    "L+ /home/${username}/.codex/AGENTS.md - - - - /etc/agent/AGENT.md"
+    "d /home/${username}/.config/opencode 0755 ${username} users -"
+    "L+ /home/${username}/.config/opencode/AGENTS.md - - - - /etc/agent/AGENT.md"
+    "d /home/${username}/.gemini 0755 ${username} users -"
+    "L+ /home/${username}/.gemini/GEMINI.md - - - - /etc/agent/AGENT.md"
+    "L+ /home/${username}/AGENTS.md - - - - /etc/agent/AGENT.md"
+  ];
+
   programs.zsh.enable = true;
   programs.zsh.interactiveShellInit = ''
     alias nrs='sudo nixos-rebuild switch --flake ~/nixos#${host}'
