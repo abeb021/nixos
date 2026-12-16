@@ -112,7 +112,7 @@ in
     enable = true;
     config = {
       font-name = "JetBrainsMono Nerd Font Mono";
-      font-size = 14;
+      font-size = 30;
       term = "xterm-256color";
     };
   };
@@ -147,6 +147,40 @@ in
   hardware.enableRedistributableFirmware = true;
   services.tlp.enable = true;
   services.fstrim.enable = true;
+
+  # Lid close: do not suspend. Blank panel backlight via ACPI instead.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "ignore";
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+  };
+  services.acpid = {
+    enable = true;
+    lidEventCommands = ''
+      case "$1" in
+        *close*)
+          for b in /sys/class/backlight/*; do
+            [ -d "$b" ] || continue
+            if [ ! -f /run/lid-backlight ]; then
+              cat "$b/brightness" > /run/lid-backlight 2>/dev/null || true
+            fi
+            echo 0 > "$b/brightness" 2>/dev/null || true
+            echo 4 > "$b/bl_power" 2>/dev/null || true
+          done
+          ;;
+        *open*)
+          for b in /sys/class/backlight/*; do
+            [ -d "$b" ] || continue
+            echo 0 > "$b/bl_power" 2>/dev/null || true
+            if [ -f /run/lid-backlight ]; then
+              cat /run/lid-backlight > "$b/brightness" 2>/dev/null || true
+            fi
+          done
+          rm -f /run/lid-backlight
+          ;;
+      esac
+    '';
+  };
 
   # --- User (no personal dotfiles / secrets) ----------------------------
   users.mutableUsers = true;
