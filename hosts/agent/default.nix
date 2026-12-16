@@ -103,6 +103,7 @@ in
   time.timeZone = "Europe/Moscow";
   i18n.defaultLocale = "en_US.UTF-8";
   console.keyMap = "us";
+  console.font = "ter-v16n";
 
   networking.hostName = host;
   networking.networkmanager.enable = true;
