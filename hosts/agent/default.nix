@@ -108,6 +108,12 @@ in
   networking.networkmanager.enable = true;
   networking.firewall.enable = true;
 
+  # Reachable from the main machine behind the university NAT via tailnet.
+  services.tailscale = {
+    enable = true;
+    openFirewall = true;
+  };
+
   # Key-only SSH for working from another machine. Add your public key under
   # users.users.${username}.openssh.authorizedKeys.keys, or use the local TTY.
   services.openssh = {
@@ -137,6 +143,11 @@ in
       "docker"
       "video"
       "render"
+    ];
+
+    # Public key of the main machine (~/.ssh/id_ed25519).
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICBjZewTTCeZBZeG8EE5N4NjMdISnna+57fZAS35AQhL abeb-arch@archlinux"
     ];
   };
 

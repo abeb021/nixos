@@ -4,6 +4,11 @@
   networking.networkmanager.enable = true;
   networking.nftables.enable = false;
 
+  services.tailscale = {
+    enable = true;
+    openFirewall = true;
+  };
+
   services.zapret = {
     enable = true;
     configureFirewall = true;
