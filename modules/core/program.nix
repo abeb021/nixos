@@ -23,10 +23,8 @@
     nix-direnv.enable = true; # Использует быстрое кэширование окружения
   };
 
-
-  # Amnezia ships its own unit. Enable it the same way the Arch service was enabled.
-  systemd.packages = [ pkgs.amnezia-vpn ];
-  systemd.services.AmneziaVPN.wantedBy = [ "multi-user.target" ];
+  programs.amnezia-vpn.enable = true;
+  services.resolved.enable = true;
 
   environment.systemPackages = with pkgs; [
     # daily apps
@@ -113,9 +111,5 @@
       done
       exit "$status"
     ''))
-
-    # VPN client. zapret's old unit executed /opt/zapret on the Arch disk;
-    # the package is here, the service is not started.
-    amnezia-vpn
   ];
 }

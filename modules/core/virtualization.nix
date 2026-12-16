@@ -13,5 +13,7 @@
     minikube
     kubectl
     OVMFFull.fd
+
+    bubblewrap
   ];
 }
