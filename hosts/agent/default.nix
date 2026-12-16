@@ -155,6 +155,17 @@ in
   services.tlp.enable = true;
   services.fstrim.enable = true;
 
+  # Haier laptops commonly ship Realtek Wi-Fi. Disable power-save/ASPM modes
+  # that cause link drops and kill Tailscale behind the campus NAT.
+  boot.extraModprobeConfig = ''
+    options rtw88_pci disable_aspm=1 disable_msi=1
+    options rtw88_core disable_lps_deep=1
+    options rtl8723be fwlps=0 ips=0 swlps=0 aspm=0
+    options rtl8188ee fwlps=0 ips=0 swlps=0 aspm=0
+    options rtl8192ee fwlps=0 ips=0 swlps=0 aspm=0
+    options rtl8821ae fwlps=0 ips=0 swlps=0 aspm=0
+  '';
+
   # Lid close: do not suspend. Blank panel backlight via ACPI instead.
   services.logind.settings.Login = {
     HandleLidSwitch = "ignore";
