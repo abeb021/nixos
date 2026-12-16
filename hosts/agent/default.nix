@@ -108,6 +108,12 @@ in
   networking.networkmanager.enable = true;
   networking.firewall.enable = true;
 
+  # Prefer IPv4 like modules/core/network.nix on the main host (fixes slow or
+  # broken cache.nixos.org fetches over IPv6).
+  environment.etc."gai.conf".text = ''
+    precedence ::ffff:0:0/96  100
+  '';
+
   # Reachable from the main machine behind the university NAT via tailnet.
   services.tailscale = {
     enable = true;
