@@ -119,7 +119,14 @@ in
 
   networking.hostName = host;
   networking.networkmanager.enable = true;
-  networking.firewall.enable = true;
+  networking.firewall = {
+    enable = true;
+    # Tailscale SSH/ICMP/other traffic must not be dropped on tailscale0.
+    trustedInterfaces = [ "tailscale0" ];
+  };
+
+  # Stop Wi-Fi power saving from dropping idle Tailscale/DERP connections.
+  networking.networkmanager.settings.connection."wifi.powersave" = 2;
 
   # Prefer IPv4 like modules/core/network.nix on the main host (fixes slow or
   # broken cache.nixos.org fetches over IPv6).
@@ -207,7 +214,6 @@ in
   users.motd = ''
     Sacrificial agent box (${host}) — no personal secrets belong here.
     Rebuild: sudo nixos-rebuild switch --flake ~/nixos#${host}
-    Change the default password: passwd
   '';
 
   programs.zsh.enable = true;
