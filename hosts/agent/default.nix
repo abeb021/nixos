@@ -1,0 +1,225 @@
+# Disposable headless box for running coding agents.
+# Nothing personal lives here: no desktop, no Home Manager dotfiles, no secrets.
+# Rebuild it from this repo after any wipe.
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  username,
+  host,
+  ...
+}:
+let
+  # Same pnpmDeps pin as modules/home/dsh.nix; the repo builds dsh with this
+  # override because nixpkgs' fetchPnpmDeps output differs from the input's.
+  dsh = inputs.dsh-nix.packages.${pkgs.stdenv.hostPlatform.system}.dsh.overrideAttrs (old: {
+    pnpmDeps = old.pnpmDeps.overrideAttrs (_: {
+      outputHash = "sha256-jfwS/aAMqNNS4MY/+OX0DhqnHzuYLDF/qd6E+vq1P4c=";
+    });
+  });
+
+  # Wipe everything agent-generated while keeping the repo at ~/nixos.
+  agent-reset = pkgs.writeShellScriptBin "agent-reset" ''
+    set -euo pipefail
+    if [ "''${EUID}" -ne 0 ]; then
+      echo "run with sudo: sudo agent-reset --yes" >&2
+      exit 1
+    fi
+    if [ "''${1:-}" != "--yes" ]; then
+      echo "This deletes all of /home/${username} except ~/nixos, and Docker/containerd state." >&2
+      echo "Re-run with: sudo agent-reset --yes" >&2
+      exit 1
+    fi
+    systemctl stop docker.socket docker.service containerd.service 2>/dev/null || true
+    shopt -s dotglob nullglob
+    for entry in /home/${username}/*; do
+      if [ "$entry" = "/home/${username}/nixos" ]; then
+        continue
+      fi
+      rm -rf -- "$entry"
+    done
+    rm -rf -- /var/lib/docker /var/lib/containerd
+    echo "Agent state wiped. Repo kept at /home/${username}/nixos."
+  '';
+in
+{
+  imports = [
+    ./hardware-configuration.nix
+    ../../modules/core/nixpkgs.nix
+  ];
+
+  # --- Boot -------------------------------------------------------------
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+  # Keep the 512 MiB ESP from filling with old generations.
+  boot.loader.systemd-boot.configurationLimit = 5;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # Cap tmpfs so agent build junk cannot consume all 4 GiB.
+  boot.tmp.useTmpfs = true;
+  boot.tmp.tmpfsSize = "1G";
+
+  # --- 4 GiB memory tuning ---------------------------------------------
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 100;
+    priority = 100;
+  };
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 180;
+    "vm.vfs_cache_pressure" = 50;
+    "vm.page-cluster" = 0;
+    "vm.watermark_scale_factor" = 125;
+  };
+
+  # Keep evaluation from spawning too many concurrent builds on a small box.
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    allowed-users = [ username ];
+    max-jobs = 2;
+    cores = 2;
+  };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+  nix.optimise.automatic = true;
+
+  documentation.enable = false;
+  services.journald.settings = {
+    Journal = {
+      SystemMaxUse = "200M";
+    };
+  };
+
+  # --- System -----------------------------------------------------------
+  system.stateVersion = "26.11";
+  time.timeZone = "Europe/Moscow";
+  i18n.defaultLocale = "en_US.UTF-8";
+  console.keyMap = "us";
+
+  networking.hostName = host;
+  networking.networkmanager.enable = true;
+  networking.firewall.enable = true;
+
+  # Key-only SSH for working from another machine. Add your public key under
+  # users.users.${username}.openssh.authorizedKeys.keys, or use the local TTY.
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
+  hardware.enableRedistributableFirmware = true;
+  services.tlp.enable = true;
+  services.fstrim.enable = true;
+
+  # --- User (no personal dotfiles / secrets) ----------------------------
+  users.mutableUsers = true;
+  users.users.${username} = {
+    isNormalUser = true;
+    description = username;
+    shell = pkgs.zsh;
+    # Change immediately after first login with `passwd`.
+    initialPassword = "agent";
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "docker"
+      "video"
+      "render"
+    ];
+  };
+
+  users.motd = ''
+    Sacrificial agent box (${host}) — no personal secrets belong here.
+    Rebuild: sudo nixos-rebuild switch --flake ~/nixos#${host}
+    Change the default password: passwd
+  '';
+
+  programs.zsh.enable = true;
+  programs.zsh.interactiveShellInit = ''
+    alias nrs='sudo nixos-rebuild switch --flake ~/nixos#${host}'
+    alias nrb='sudo nixos-rebuild boot --flake ~/nixos#${host}'
+    alias nrt='sudo nixos-rebuild test --flake ~/nixos#${host}'
+    alias nrd='nixos-rebuild dry-activate --flake ~/nixos#${host}'
+    alias ngc='sudo nix-collect-garbage -d'
+    alias gens='sudo nix-env --list-generations --profile /nix/var/nix/profiles/system'
+  '';
+  programs.git.enable = true;
+  programs.nix-ld.enable = true;
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+
+  # Containers are the intended sandbox boundary for untrusted agent commands.
+  virtualisation.docker = {
+    enable = true;
+    autoPrune = {
+      enable = true;
+      dates = "weekly";
+    };
+  };
+
+  # --- Agent and development tooling ------------------------------------
+  environment.systemPackages = with pkgs; [
+    # Agent CLIs
+    claude-code # unfree, allowed via modules/core/nixpkgs.nix
+    codex
+    opencode
+    antigravity-cli
+    dsh
+
+    # Sandbox / containers
+    bubblewrap
+    docker-compose
+    docker-buildx
+
+    # Basic dev toolchain
+    git
+    gh
+    curl
+    wget
+    jq
+    yq
+    ripgrep
+    fd
+    fzf
+    tmux
+    neovim
+    nodejs
+    python3
+    uv
+    gcc
+    gnumake
+    pkg-config
+    direnv
+    nix-direnv
+
+    # Disposable-state helper
+    agent-reset
+
+    # Diagnostics and shell helpers
+    htop
+    btop
+    unzip
+    zip
+    file
+    rsync
+    less
+    psmisc
+    strace
+    lsof
+    openssh
+  ];
+}

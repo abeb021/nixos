@@ -34,6 +34,7 @@ flake.nix
 flake.nix                 inputs and nixosConfigurations
 flake.lock                pinned revisions of those inputs
 hosts/nixos/              this machine only
+hosts/agent/              4 GiB disposable agent box (headless)
 modules/core/             NixOS modules shared by every host
 modules/home/             Home Manager modules for the user
 pkgs/                     packages built in this repo, exposed via an overlay
@@ -176,6 +177,45 @@ Edit `modules/home/zsh/zsh_alias.nix`. The prompt, history, and keybindings stay
 ```
 
 `modules/core/nixpkgs.nix` turns that file into an overlay, so the rest of the config sees `pkgs.simplicity-sddm-theme`. `modules/core/wayland.nix` installs it for SDDM. Do not `callPackage` the theme again from a module; the overlay is the one definition.
+
+## Agent box host (`agent`)
+
+`hosts/agent/` is a separate, deliberately minimal host for the 4 GiB laptop.
+It uses the username `agent-nix` (the main `nixos` host keeps `abeb-nix`).
+It is meant to be sacrificial: no desktop, no Home Manager dotfiles, no copied
+SSH/GPG keys, and no personal config. It imports only `modules/core/nixpkgs.nix`
+and defines its own 4 GiB tuning (zram 100%, 1 GiB tmpfs cap, 2 Nix jobs),
+agent CLIs, and Docker for sandboxing untrusted agent work.
+
+The disk layout is the one from the installer commands: `NIXBOOT` (ESP) and
+`NIXROOT` (ext4). `hosts/agent/hardware-configuration.nix` mounts them by label;
+if the laptop has different hardware, replace that file with
+`nixos-generate-config --root /mnt` output.
+
+Install from the live installer with `/mnt` mounted:
+
+```bash
+# copy or clone the repo somewhere the installer can read it, then:
+sudo nixos-install --flake ~/nixos#agent
+```
+
+The initial password for `agent-nix` is `agent`; change it with `passwd` after
+first login. SSH is enabled key-only; add a key under
+`users.users.agent-nix.openssh.authorizedKeys.keys` in `hosts/agent/default.nix`,
+otherwise use the local TTY. Do not run `copy-settings`, and do not copy
+`~/.ssh`, `~/.gnupg`, `~/.git-credentials`, or `~/.config/gh` onto this machine.
+
+Build/rebuild it like any other host:
+
+```bash
+sudo nixos-rebuild switch --flake ~/nixos#agent
+```
+
+The shell aliases `nrs`/`nrb`/`nrt`/`nrd` on this host already target `#agent`.
+
+To reset the machine without reinstalling, run `sudo agent-reset --yes` (the
+installed command) — it wipes the home directory except `~/nixos`, plus Docker
+and containerd state, then you can log in and rebuild.
 
 ## Add another machine
 

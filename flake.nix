@@ -25,6 +25,7 @@
     { self, nixpkgs, ... }@inputs:
     let
       username = "abeb-nix";
+      agentUsername = "agent-nix";
       system = "x86_64-linux";
     in
     {
@@ -35,6 +36,17 @@
           specialArgs = {
             host = "nixos";
             inherit self inputs username;
+          };
+        };
+
+        # 4 GiB disposable box for coding agents.
+        agent = nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [ ./hosts/agent ];
+          specialArgs = {
+            host = "agent";
+            inherit self inputs;
+            username = agentUsername;
           };
         };
       };
