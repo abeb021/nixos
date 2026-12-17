@@ -208,6 +208,8 @@ in
     shell = pkgs.zsh;
     # Change immediately after first login with `passwd`.
     initialPassword = "agent";
+    # Start user services (OpenCode background server) at boot without login.
+    linger = true;
     extraGroups = [
       "wheel"
       "networkmanager"
@@ -226,6 +228,24 @@ in
     Sacrificial agent box (${host}) — no personal secrets belong here.
     Rebuild: sudo nixos-rebuild switch --flake ~/nixos#${host}
   '';
+
+  # Keep the OpenCode background server (and its paired web/app sessions and
+  # remote tunnel) alive across reboots. The pairing password and tunnel route
+  # persist in ~/.config/opencode/service.json.
+  systemd.user.services.opencode = {
+    description = "OpenCode background server";
+    wantedBy = [ "default.target" ];
+    environment = {
+      OPENCODE_DISABLE_AUTOUPDATE = "true";
+    };
+    serviceConfig = {
+      Type = "simple";
+      WorkingDirectory = "/home/${username}";
+      ExecStart = "${pkgs.opencode}/bin/opencode serve --service";
+      Restart = "always";
+      RestartSec = 3;
+    };
+  };
 
   # Install host context for agents, and link it into every agent CLI's
   # global instruction path so it loads from any working directory.
