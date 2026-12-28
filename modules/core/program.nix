@@ -43,10 +43,10 @@
     file-roller
     unzip
     racket
+    opencode
 
     # dev
     gh
-    lazygit
     go
     nodejs
     # Pillow is what Tanjun uses to sample wallpaper colors.
