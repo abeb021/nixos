@@ -1,5 +1,5 @@
-# Daily session is niri plus Tanjun (Quickshell); Hyprland stays available
-# as a fallback. Tanjun itself stays the git checkout under ~/.local/share/tanjun.
+# Daily session is niri plus Tanjun Blood (bloodshell); Hyprland stays available
+# as a fallback. Tanjun Blood itself stays the git checkout under ~/.local/share/tanjun-blood.
 # The old waybar / wofi / swaync rice in ~/.config is not this session.
 { pkgs, config, username, ... }:
 {
@@ -7,7 +7,7 @@
   services.xserver.enable = true;
 
   services.displayManager = {
-    # Matches programs.tanjun.compositor = "niri" and the session in use.
+    # Matches programs.tanjun-blood.compositor = "niri" and the session in use.
     defaultSession = "niri";
     sddm = {
       enable = true;
@@ -93,7 +93,6 @@
     rose-pine-hyprcursor
     libsecret
     seahorse
-    quickshell
     kitty
     yazi
     hyprpaper
@@ -116,7 +115,7 @@
     # niri spawns xwayland-satellite from PATH; without it X11 apps (Zoom and
     # friends) refuse to start and niri logs "disabling integration".
     xwayland-satellite
-    # Tanjun's clipboard/Bluetooth scripts call notify-send.
+    # Tanjun Blood's clipboard/Bluetooth scripts call notify-send.
     libnotify
   ];
 }

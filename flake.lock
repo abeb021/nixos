@@ -1,5 +1,27 @@
 {
   "nodes": {
+    "bloodshell": {
+      "inputs": {
+        "nixpkgs": [
+          "tanjun-blood",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798479494,
+        "narHash": "sha256-ez+f65MMZ2k88soY3R+k8zQQXKgIwwjQ2NqRxsyeXlQ=",
+        "owner": "abeb021",
+        "repo": "bloodshell",
+        "rev": "9d6fb57852f2cca28437ea34020e2b0cc5acddf6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "abeb021",
+        "ref": "tanjun",
+        "repo": "bloodshell",
+        "type": "github"
+      }
+    },
     "dsh": {
       "flake": false,
       "locked": {
@@ -100,26 +122,27 @@
         "fetch": "fetch",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
-        "tanjun": "tanjun"
+        "tanjun-blood": "tanjun-blood"
       }
     },
-    "tanjun": {
+    "tanjun-blood": {
       "inputs": {
+        "bloodshell": "bloodshell",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795679908,
-        "narHash": "sha256-KYuGuOBiXecpKiRxNlZxXkdFKL7vV0gzF/uHA74e+IQ=",
+        "lastModified": 1798480296,
+        "narHash": "sha256-RA4DJN7bLfj4LJTYwTi/oBvWTPUiAzud8K4SlIVeA/8=",
         "owner": "abeb021",
-        "repo": "Tanjun-shell",
-        "rev": "de0b227f926cc2c233dd74146d2a83e43e8ee2a9",
+        "repo": "tanjun-blood",
+        "rev": "0311cde3eefe5737de1d1cfd9591d2983280c1bd",
         "type": "github"
       },
       "original": {
         "owner": "abeb021",
-        "repo": "Tanjun-shell",
+        "repo": "tanjun-blood",
         "type": "github"
       }
     }

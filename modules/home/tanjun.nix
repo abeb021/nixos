@@ -1,13 +1,12 @@
-# Tanjun Quickshell (flake input github:abeb021/Tanjun-shell).
-# Override programs.tanjun.checkout with a local clone path for live shell dev.
+# Tanjun Blood (bloodshell config, flake input github:abeb021/tanjun-blood).
+# Override programs.tanjun-blood.checkout with a local clone path for live shell dev.
 { inputs, ... }:
 {
-  imports = [ inputs.tanjun.homeManagerModules.default ];
+  imports = [ inputs.tanjun-blood.homeManagerModules.default ];
 
-  programs.tanjun = {
+  programs.tanjun-blood = {
     enable = true;
     compositor = "niri";
-    #checkout = inputs.tanjun.outPath;
-    checkout = "/home/abeb-nix/Programming/Tanjun-shell";
+    checkout = "/home/abeb-nix/Programming/tanjun-blood";
   };
 }
