@@ -3,7 +3,7 @@
     "bloodshell": {
       "inputs": {
         "nixpkgs": [
-          "tanjun-blood",
+          "tanjun-desktop",
           "nixpkgs"
         ]
       },
@@ -122,10 +122,10 @@
         "fetch": "fetch",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
-        "tanjun-blood": "tanjun-blood"
+        "tanjun-desktop": "tanjun-desktop"
       }
     },
-    "tanjun-blood": {
+    "tanjun-desktop": {
       "inputs": {
         "bloodshell": "bloodshell",
         "nixpkgs": [
@@ -133,16 +133,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1798492899,
-        "narHash": "sha256-Q0dAv05tb4Doy1zFjYgU3VgTwZG0XhVZUzr602uaAek=",
+        "lastModified": 1798496375,
+        "narHash": "sha256-iMyrTNmxySLRUtTjgxbYZQ8D56Rck3+rn6cbIkk7JQM=",
         "owner": "abeb021",
-        "repo": "tanjun-blood",
-        "rev": "97166bd302d3215cd3a69479f879b88816c030e7",
+        "repo": "tanjun-desktop",
+        "rev": "b5d2482c99d5b14a9d41dafb8ea273a00b9f1672",
         "type": "github"
       },
       "original": {
         "owner": "abeb021",
-        "repo": "tanjun-blood",
+        "repo": "tanjun-desktop",
         "type": "github"
       }
     }

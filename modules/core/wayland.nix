@@ -1,5 +1,5 @@
-# Daily session is niri plus Tanjun Blood (bloodshell); Hyprland stays available
-# as a fallback. Tanjun Blood itself stays the git checkout under ~/.local/share/tanjun-blood.
+# Daily session is niri plus Tanjun Desktop (bloodshell); Hyprland stays available
+# as a fallback. Tanjun Desktop itself stays the git checkout under ~/.local/share/tanjun-desktop.
 # The old waybar / wofi / swaync rice in ~/.config is not this session.
 { pkgs, config, username, ... }:
 {
@@ -7,7 +7,7 @@
   services.xserver.enable = true;
 
   services.displayManager = {
-    # Matches programs.tanjun-blood.compositor = "niri" and the session in use.
+    # Matches programs.tanjun-desktop.compositor = "niri" and the session in use.
     defaultSession = "niri";
     sddm = {
       enable = true;

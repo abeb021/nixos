@@ -1,6 +1,6 @@
 # User session. System packages stay in modules/core/program.nix.
 #
-# Tanjun Blood: programs.tanjun-blood in modules/home/tanjun.nix (flake input github:abeb021/tanjun-blood).
+# Tanjun Desktop: programs.tanjun-desktop in modules/home/tanjun.nix (flake input github:abeb021/tanjun-desktop).
 # copy-settings.sh still creates the same symlinks once when migrating from Arch.
 #
 # Secrets (~/.ssh, ~/.gnupg, ~/.git-credentials, ~/.config/gh) are copied once

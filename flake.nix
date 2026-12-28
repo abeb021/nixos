@@ -7,8 +7,8 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    tanjun-blood = {
-      url = "github:abeb021/tanjun-blood";
+    tanjun-desktop = {
+      url = "github:abeb021/tanjun-desktop";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     fetch = {
