@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798570635,
-        "narHash": "sha256-53yfEZBJEKELBI+38CUuFf5xnfjuqC9pLF2Uw3yRFPk=",
+        "lastModified": 1798579534,
+        "narHash": "sha256-qPk5ozW75tuI0G43wNX5TZviy8D9/VIVm1bLkwHzZBQ=",
         "owner": "abeb021",
         "repo": "blood-mp",
-        "rev": "9358a740243473062c6dbc448fd4081ab1d465ae",
+        "rev": "5155bdb32bad1132a928b339d1a8fa6a6d471a10",
         "type": "github"
       },
       "original": {
