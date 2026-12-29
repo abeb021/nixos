@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "blood-mp": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798565536,
+        "narHash": "sha256-A3qyCNzAYJl7iR+4TowfX7z3P5YfGKcB7qt9ph8aKpM=",
+        "owner": "abeb021",
+        "repo": "blood-mp",
+        "rev": "a5005d87de719e3094b0cf92c1fb4e4106443b44",
+        "type": "github"
+      },
+      "original": {
+        "owner": "abeb021",
+        "repo": "blood-mp",
+        "type": "github"
+      }
+    },
     "bloodshell": {
       "inputs": {
         "nixpkgs": [
@@ -118,6 +138,7 @@
     },
     "root": {
       "inputs": {
+        "blood-mp": "blood-mp",
         "dsh-nix": "dsh-nix",
         "fetch": "fetch",
         "home-manager": "home-manager",

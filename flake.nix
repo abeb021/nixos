@@ -11,6 +11,10 @@
       url = "github:abeb021/tanjun-desktop";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    blood-mp = {
+      url = "github:abeb021/blood-mp";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     fetch = {
       url = "github:areofyl/fetch";
       inputs.nixpkgs.follows = "nixpkgs";
