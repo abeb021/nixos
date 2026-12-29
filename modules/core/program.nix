@@ -49,6 +49,7 @@
     gh
     go
     nodejs
+    bloodshot
     # Pillow is what Tanjun uses to sample wallpaper colors.
     (python3.withPackages (ps: with ps; [ pillow ipykernel jupyter pip requests
     beautifulsoup4]))

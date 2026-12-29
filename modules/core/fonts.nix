@@ -7,5 +7,7 @@
     noto-fonts
     noto-fonts-cjk-sans
     noto-fonts-color-emoji
+    dejavu_fonts
+    liberation_ttf
   ];
 }
