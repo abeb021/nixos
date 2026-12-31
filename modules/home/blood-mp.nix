@@ -1,28 +1,15 @@
 # Blood Media Player (flake input github:abeb021/blood-mp).
 # devBinary points at the local checkout build for live iteration without a Home Manager switch.
-# MIME associations are managed explicitly here (restored from the pre-Home-Manager
-# ~/.config/mimeapps.list.hm-bak): enabling xdg.mimeApps makes Home Manager own
-# ~/.config/mimeapps.list, so every association we care about must be declared here.
-{ inputs, lib, ... }:
+# Enabling xdg.mimeApps makes Home Manager own the whole ~/.config/mimeapps.list (the
+# pre-Home-Manager file is at ~/.config/mimeapps.list.hm-bak). The blood-mp module registers
+# its video MIME types as both defaults and added associations; the personal non-video
+# associations restored from that backup live here.
+{ inputs, ... }:
 let
-  videoMimeTypes = [
-    "video/mp4"
-    "video/x-matroska"
-    "video/webm"
-    "video/ogg"
-    "video/quicktime"
-    "video/x-msvideo"
-    "video/x-flv"
-    "video/mpeg"
-    "video/mp2t"
-    "video/3gpp"
-    "video/x-ms-wmv"
-    "video/x-ms-asf"
-    "video/x-m4v"
-  ];
-
-  addedAssociations = {
+  personalAssociations = {
     "inode/directory" = [ "org.gnome.Nautilus.desktop" ];
+    # Explicit key overrides the module's mkDefault for video/mp4. Include
+    # blood-mp.desktop too so VLC remains in the "Open With" list.
     "video/mp4" = [
       "vlc-2.desktop"
       "blood-mp.desktop"
@@ -73,7 +60,7 @@ let
     "application/zip" = [ "org.gnome.FileRoller.desktop" ];
   };
 
-  defaultApplications = {
+  personalDefaults = {
     "inode/directory" = "org.gnome.Nautilus.desktop";
     "x-scheme-handler/tg" = "userapp-AyuGram Desktop-C2WEW3.desktop";
     "x-scheme-handler/tonsite" = "userapp-AyuGram Desktop-VVREW3.desktop";
@@ -106,16 +93,12 @@ in
   programs.blood-mp = {
     enable = true;
     devBinary = "/home/abeb-nix/Programming/blood-mp/build/blood-mp";
-    defaultForVideo = false;
+    defaultForVideo = true;
   };
 
   xdg.mimeApps = {
     enable = true;
-    associations.added =
-      addedAssociations
-      // lib.genAttrs (builtins.filter (mime: mime != "video/mp4") videoMimeTypes) (_: [
-        "blood-mp.desktop"
-      ]);
-    defaultApplications = defaultApplications // lib.genAttrs videoMimeTypes (_: "blood-mp.desktop");
+    associations.added = personalAssociations;
+    defaultApplications = personalDefaults;
   };
 }
